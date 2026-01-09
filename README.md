@@ -1,0 +1,305 @@
+# Error Diagnostic Tool Updater
+
+A browser-based utility that compares live Hubstaff API error codes against your Error Diagnostic Tool and generates step-by-step update instructions.
+
+## 🎯 What It Does
+
+This tool automates the process of keeping your Error Diagnostic Tool synchronized with Hubstaff's live API error codes by:
+
+1. **Fetching live error codes** - Downloads the current error codes from the Hubstaff API
+2. **Parsing your tool** - Extracts the `errorCodes` array and `supportGuidance` object from your HTML file
+3. **Comparing both sources** - Identifies new errors, updated messages, and removed errors
+4. **Generating instructions** - Provides copy-paste code blocks for each required change
+
+---
+
+## 🚀 Quick Start
+
+### Step 1: Download Live Error Codes
+
+Run this command in your terminal (replace `YOUR_TOKEN` with a valid API token):
+```bash
+curl 'https://api.hubstaff.com/v2/error_codes' -H 'Authorization: Bearer YOUR_TOKEN' -o ~/Desktop/error-codes.json
+```
+
+### Step 2: Open the Updater
+
+Open `error-tool-updater.html` in any browser.
+
+### Step 3: Load Both Files
+
+**Option A: Drag & Drop**
+- Drop `error-codes.json` into the left zone
+- Drop `hubstaff-error-diagnostic-tool.html` into the right zone
+
+**Option B: Paste HTML**
+- Drop the JSON file
+- Click "Or paste your error-diagnostic-tool.html code directly"
+- Paste your HTML code and click "Parse Pasted Code"
+
+### Step 4: Compare & Update
+
+1. Click **"Compare & Find Changes"**
+2. Review the results summary
+3. Follow each numbered instruction to update your tool
+4. Use the **📋 Copy** buttons to grab code snippets
+
+---
+
+## 📊 What It Detects
+
+### New Errors 🆕
+
+Error codes that exist in the live API but are missing from your tool.
+
+**Example output:**
+```
+New Error: 14406
+activity_break_required
+Category: Time/Activity
+
+ADD this line after error 14405:
+{"code":14406,"key":"activity_break_required","message":"A break is required before continuing."},
+```
+
+### Message Updates 📝
+
+Errors where the code exists but the message text has changed.
+
+**Example output:**
+```
+Message Update: 13000
+rate_limit_exceeded
+
+FIND:
+"message":"Rate limit exceeded."
+
+REPLACE WITH:
+"message":"Rate limit has been reached. Please wait before making your next request."
+```
+
+### Removed Errors ℹ️
+
+Errors that exist in your tool but are no longer in the live API. These are shown for informational purposes - you may want to keep them for backwards compatibility.
+
+---
+
+## 📁 File Parsing
+
+### What It Extracts from Your Tool
+
+| Data | Location | Purpose |
+|------|----------|---------|
+| Error codes | `const errorCodes = [...]` | Array of all error objects |
+| Guidance codes | `const supportGuidance = {...}` | Which errors have troubleshooting guidance |
+
+### Expected JSON Format
+
+The API returns error codes in this format:
+```json
+{
+  "error_codes": [
+    {
+      "code": 10001,
+      "key": "auth_not_authorized",
+      "message": "You do not have the access rights required to do this action."
+    },
+    ...
+  ]
+}
+```
+
+The tool also accepts a direct array format (without the `error_codes` wrapper).
+
+---
+
+## 📈 Results Summary
+
+After comparison, you'll see statistics for:
+
+| Stat | Description |
+|------|-------------|
+| **Live API Errors** | Total error codes in the live API |
+| **In Your Tool** | Total error codes currently in your tool |
+| **New Errors** | Errors to add to your tool |
+| **Message Updates** | Errors with changed message text |
+
+---
+
+## 🔧 How It Works
+
+### 1. JSON Parsing
+
+The tool accepts the API response and extracts the error codes array:
+```javascript
+liveErrorCodes = data.error_codes || data;
+```
+
+### 2. HTML Parsing
+
+Your Error Diagnostic Tool HTML is parsed using regex to extract:
+```javascript
+// Extract errorCodes array
+const errorCodesMatch = html.match(/const\s+errorCodes\s*=\s*\[([\s\S]*?)\];/);
+
+// Extract supportGuidance keys
+const guidanceMatch = html.match(/const\s+supportGuidance\s*=\s*\{([\s\S]*?)\n\s{8}\};/);
+```
+
+### 3. Comparison Logic
+```javascript
+// Find new errors (in live but not in tool)
+for (const liveError of liveErrorCodes) {
+    if (!toolCodeSet.has(liveError.code)) {
+        newErrors.push(liveError);
+    }
+}
+
+// Find updated messages (same code, different message)
+if (toolError.message !== liveError.message) {
+    updatedErrors.push({...});
+}
+
+// Find removed errors (in tool but not in live)
+const removedErrors = toolErrorCodes.filter(e => !liveCodeSet.has(e.code));
+```
+
+### 4. Smart Insertion Hints
+
+For new errors, the tool suggests where to insert them based on error category:
+```javascript
+// Find the last error in the same category
+const sameCategory = toolErrorCodes
+    .filter(e => getCategory(e.code) === category)
+    .sort((a, b) => a.code - b.code);
+
+const insertAfter = sameCategory[sameCategory.length - 1];
+```
+
+---
+
+## 🏷️ Error Categories
+
+Errors are categorized by their code range:
+
+| Category | Code Range | Color |
+|----------|------------|-------|
+| Authentication | 10000-10999 | 🔴 Red |
+| Validation | 11000-11999 | 🟡 Yellow |
+| Resource | 12000-12999 | 🔵 Teal |
+| Rate Limit | 13000-13999 | 🟣 Purple |
+| Time/Activity | 14000-14999 | 🟠 Orange |
+| System | 15000-15999 | ⚪ Gray |
+
+---
+
+## 💡 Tips
+
+### Keyboard Shortcuts
+
+Use **⌘ + F** (Mac) or **Ctrl + F** (Windows) to quickly find code in your HTML file.
+
+### Copy Buttons
+
+Each code block has a **📋 Copy** button that copies the exact text you need. The button shows **✅ Copied!** for 2 seconds after clicking.
+
+### Maintaining Order
+
+When adding new errors, insert them in numerical order within their category. The tool suggests the best insertion point.
+
+### Don't Forget Commas
+
+When adding new error codes, remember to add a comma after the previous entry:
+```javascript
+{"code":14405,"key":"activity_existing_screen","message":"..."},  // Add comma here
+{"code":14406,"key":"activity_new_error","message":"..."}         // New entry
+```
+
+---
+
+## 🔄 Recommended Update Workflow
+
+1. **Monthly check** - Run the comparison once a month to catch new errors
+2. **After API updates** - Check after Hubstaff announces API changes
+3. **Before releases** - Verify your tool is current before sharing with the team
+
+---
+
+## 📋 Example Session
+
+**Input:**
+- Live API: 48 error codes
+- Your tool: 47 error codes
+
+**Output:**
+```
+Results:
+✅ Live API Errors: 48
+✅ In Your Tool: 47
+🆕 New Errors: 1
+📝 Message Updates: 0
+
+Change 1: New Error 14406
+Category: Time/Activity
+Key: activity_break_required
+
+ADD this line after error 14405:
+{"code":14406,"key":"activity_break_required","message":"A break is required."},
+```
+
+---
+
+## 🛠️ Technical Details
+
+### Browser Compatibility
+
+Works in all modern browsers:
+- Chrome 60+
+- Firefox 55+
+- Safari 12+
+- Edge 79+
+
+### No Server Required
+
+The tool runs entirely in the browser. No data is sent to any server - all parsing and comparison happens locally.
+
+### File Size Limits
+
+- JSON file: No practical limit
+- HTML file: No practical limit (parsed in memory)
+
+---
+
+## 📁 Related Tools
+
+| Tool | Purpose |
+|------|---------|
+| **Error Diagnostic Tool** | Diagnose customer API errors |
+| **API Hub** | Search and explore API endpoints |
+| **API Docs Updater** | Keep API Hub synchronized with live docs |
+
+---
+
+## 🆘 Troubleshooting
+
+### "Invalid JSON file" Error
+
+- Ensure the file is valid JSON (not truncated)
+- Check that the curl command completed successfully
+- Verify the API token is valid
+
+### "Could not parse the HTML file" Error
+
+- Ensure you're using the complete HTML file
+- Check that `const errorCodes = [...]` exists in the file
+- Try using the paste option instead of file upload
+
+### No Changes Detected
+
+If no changes are found, your tool is already up to date! The comparison is exact, so even whitespace differences in messages will be detected.
+
+---
+
+## 📄 License
+
+Internal tool for Hubstaff support team use.
