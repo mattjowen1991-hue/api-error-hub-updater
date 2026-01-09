@@ -6,7 +6,7 @@ A browser-based utility that compares live Hubstaff API error codes against your
 
 This tool automates the process of keeping your Error Diagnostic Tool synchronized with Hubstaff's live API error codes by:
 
-1. **Fetching live error codes** - Downloads the current error codes from the Hubstaff API
+1. **Fetching live error codes** - Copy the response directly from the Developer Portal
 2. **Parsing your tool** - Extracts the `errorCodes` array and `supportGuidance` object from your HTML file
 3. **Comparing both sources** - Identifies new errors, updated messages, and removed errors
 4. **Generating instructions** - Provides copy-paste code blocks for each required change
@@ -15,27 +15,25 @@ This tool automates the process of keeping your Error Diagnostic Tool synchroniz
 
 ## 🚀 Quick Start
 
-### Step 1: Download Live Error Codes
+### Step 1: Get Live Error Codes from Developer Portal
 
-Run this command in your terminal (replace `YOUR_TOKEN` with a valid API token):
-```bash
-curl 'https://api.hubstaff.com/v2/error_codes' -H 'Authorization: Bearer YOUR_TOKEN' -o ~/Desktop/error-codes.json
-```
+1. Open the [Hubstaff Developer Portal](https://developer.hubstaff.com/docs/hubstaff_v2#!/Error32codes/getV2Error_codes)
+2. Find the `/v2/error_codes` endpoint
+3. Click **Authorize** and complete the OAuth2 flow
+4. Click **Send** to make the request
+5. Copy the entire JSON response from the **Body** section
 
 ### Step 2: Open the Updater
 
 Open `error-tool-updater.html` in any browser.
 
-### Step 3: Load Both Files
+### Step 3: Paste & Load
 
-**Option A: Drag & Drop**
-- Drop `error-codes.json` into the left zone
-- Drop `hubstaff-error-diagnostic-tool.html` into the right zone
-
-**Option B: Paste HTML**
-- Drop the JSON file
-- Click "Or paste your error-diagnostic-tool.html code directly"
-- Paste your HTML code and click "Parse Pasted Code"
+1. **Paste the API response** into the Step 1 text area
+   - You'll see a confirmation like "✅ Parsed 48 error codes"
+2. **Load your Error Diagnostic Tool** by either:
+   - Dragging `hubstaff-error-diagnostic-tool.html` into the drop zone, OR
+   - Clicking "Or paste your HTML code directly" and pasting the code
 
 ### Step 4: Compare & Update
 
@@ -265,7 +263,7 @@ The tool runs entirely in the browser. No data is sent to any server - all parsi
 
 ### File Size Limits
 
-- JSON file: No practical limit
+- JSON response: No practical limit
 - HTML file: No practical limit (parsed in memory)
 
 ---
@@ -282,11 +280,11 @@ The tool runs entirely in the browser. No data is sent to any server - all parsi
 
 ## 🆘 Troubleshooting
 
-### "Invalid JSON file" Error
+### "Invalid JSON" Error When Pasting
 
-- Ensure the file is valid JSON (not truncated)
-- Check that the curl command completed successfully
-- Verify the API token is valid
+- Ensure you copied the complete JSON response (should start with `{` and end with `}`)
+- Check that the API request returned a 200 OK response
+- Make sure you're copying from the Body section, not the Headers
 
 ### "Could not parse the HTML file" Error
 
@@ -294,9 +292,24 @@ The tool runs entirely in the browser. No data is sent to any server - all parsi
 - Check that `const errorCodes = [...]` exists in the file
 - Try using the paste option instead of file upload
 
+### OAuth2 Authorization Issues in Portal
+
+- Make sure you've selected the required scopes before authorizing
+- Try clicking "Clear" and re-authorizing if the token expired
+- If PATs aren't working, use the portal's built-in OAuth2 flow instead
+
 ### No Changes Detected
 
 If no changes are found, your tool is already up to date! The comparison is exact, so even whitespace differences in messages will be detected.
+
+---
+
+## 📝 Version History
+
+| Version | Changes |
+|---------|---------|
+| v1.1 | Simplified workflow - paste JSON directly from Developer Portal instead of curl/terminal |
+| v1.0 | Initial release with curl-based workflow |
 
 ---
 
