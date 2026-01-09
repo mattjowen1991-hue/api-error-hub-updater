@@ -112,14 +112,137 @@
         .step-badge.blue { background: var(--accent-blue); }
         .step-badge.orange { background: var(--accent-orange); }
 
-        .drop-zones {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+        .portal-steps {
+            display: flex;
+            flex-direction: column;
             gap: 1rem;
+            margin: 1rem 0;
         }
 
-        @media (max-width: 700px) {
-            .drop-zones { grid-template-columns: 1fr; }
+        .portal-step {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            padding: 1rem;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .portal-step-num {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .portal-step-content {
+            flex: 1;
+        }
+
+        .portal-step-content strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .portal-step-content span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .portal-step-content code {
+            background: var(--bg-card);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-orange);
+        }
+
+        .portal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .portal-link:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--text-primary);
+        }
+
+        .input-section {
+            margin-top: 1.5rem;
+        }
+
+        .input-section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-section-title .icon {
+            font-size: 1.1rem;
+        }
+
+        .paste-area {
+            width: 100%;
+            height: 150px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: var(--bg-dark);
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            resize: vertical;
+            transition: all 0.2s;
+        }
+
+        .paste-area:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            border-style: solid;
+        }
+
+        .paste-area::placeholder { color: var(--text-muted); }
+
+        .paste-area.has-content {
+            border-color: var(--accent-green);
+            border-style: solid;
+        }
+
+        .paste-status {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .paste-status.success {
+            color: var(--accent-green);
+        }
+
+        .paste-status.error {
+            color: var(--accent-red);
         }
 
         .drop-zone {
@@ -130,6 +253,7 @@
             cursor: pointer;
             transition: all 0.2s;
             position: relative;
+            margin-top: 1rem;
         }
 
         .drop-zone:hover, .drop-zone.drag-over {
@@ -154,31 +278,54 @@
         }
         .file-input { display: none; }
 
-        .terminal-box {
-            background: #1a1a2e;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1rem;
-            margin: 1rem 0;
-        }
-
-        .terminal-header { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
-        .terminal-dot { width: 12px; height: 12px; border-radius: 50%; }
-        .terminal-dot.red { background: #ff5f56; }
-        .terminal-dot.yellow { background: #ffbd2e; }
-        .terminal-dot.green { background: #27c93f; }
-
-        .terminal-content {
-            font-family: 'JetBrains Mono', monospace;
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-muted);
             font-size: 0.85rem;
-            color: var(--accent-green);
         }
 
-        .terminal-content code {
-            display: block;
-            padding: 0.5rem 0;
-            color: var(--text-secondary);
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
         }
+
+        .paste-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .paste-toggle:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .paste-content {
+            display: none;
+            padding: 1rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            margin-top: -1px;
+        }
+
+        .paste-content.open { display: block; }
 
         .btn {
             padding: 0.75rem 1.5rem;
@@ -223,74 +370,31 @@
 
         .compare-btn-wrapper {
             text-align: center;
-            margin-top: 1rem;
+            margin-top: 1.5rem;
         }
 
-        .paste-section {
-            margin-top: 1rem;
-            border: 1px solid var(--border);
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
             border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .paste-header {
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.75rem 1rem;
-            background: var(--bg-dark);
-            cursor: pointer;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            transition: all 0.2s;
+            gap: 0.75rem;
         }
 
-        .paste-header:hover {
-            background: var(--bg-card-hover);
-            color: var(--text-primary);
+        .info-box.success {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.2);
         }
 
-        .paste-content {
-            display: none;
-            padding: 1rem;
-            background: var(--bg-dark);
-            border-top: 1px solid var(--border);
+        .info-box.warning {
+            background: rgba(249, 115, 22, 0.1);
+            border-color: rgba(249, 115, 22, 0.2);
         }
 
-        .paste-content.open { display: block; }
-
-        .paste-content textarea {
-            width: 100%;
-            height: 150px;
-            padding: 1rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text-primary);
-            resize: vertical;
-            margin-bottom: 0.75rem;
-        }
-
-        .paste-content textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .paste-content textarea::placeholder { color: var(--text-muted); }
-
-        .parsed-info {
-            background: var(--bg-dark);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.75rem 1rem;
-            margin-top: 0.75rem;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .parsed-info strong { color: var(--text-secondary); }
+        .info-icon { font-size: 1.25rem; flex-shrink: 0; }
+        .info-content { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
 
         .results-section { display: none; }
         .results-section.show { display: block; }
@@ -316,29 +420,6 @@
         .stat-total .stat-value { color: var(--accent-blue); }
         .stat-current .stat-value { color: var(--accent-teal); }
         .stat-guidance .stat-value { color: var(--accent-purple); }
-
-        .info-box {
-            background: rgba(59, 130, 246, 0.1);
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-            margin: 1rem 0;
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        .info-box.success {
-            background: rgba(34, 197, 94, 0.1);
-            border-color: rgba(34, 197, 94, 0.2);
-        }
-
-        .info-box.warning {
-            background: rgba(249, 115, 22, 0.1);
-            border-color: rgba(249, 115, 22, 0.2);
-        }
-
-        .info-icon { font-size: 1.25rem; flex-shrink: 0; }
-        .info-content { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
 
         .change-card {
             background: var(--bg-card);
@@ -543,316 +624,242 @@
 
         .tip-box strong { color: var(--accent-purple); }
 
-        /* Footer */
-.app-footer {
-    text-align: center;
-    padding: 20px;
-    margin-top: 30px;
-    border-top: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 0.85rem;
-}
+        .app-footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
 
-.footer-link {
-    color: var(--accent-orange);
-    text-decoration: none;
-    cursor: pointer;
-    transition: color 0.2s;
-}
+        .footer-link {
+            color: var(--accent-orange);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
 
-.footer-link:hover {
-    color: var(--accent-red);
-    text-decoration: underline;
-}
+        .footer-link:hover {
+            color: var(--accent-red);
+            text-decoration: underline;
+        }
 
-/* Help Modal */
-.modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
+        /* Help Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
 
-.modal-overlay.visible {
-    display: flex;
-}
+        .modal-overlay.visible {
+            display: flex;
+        }
 
-.help-modal-content {
-    background: var(--bg-card);
-    border-radius: 16px;
-    max-width: 800px;
-    width: 100%;
-    max-height: 85vh;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-}
+        .help-modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 85vh;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
 
-.modal-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg-dark);
-}
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-dark);
+        }
 
-.modal-header h3 {
-    font-size: 1.2rem;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
+        .modal-header h3 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-.modal-close {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 1.5rem;
-    cursor: pointer;
-    padding: 0;
-    line-height: 1;
-    transition: color 0.2s;
-}
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color 0.2s;
+        }
 
-.modal-close:hover {
-    color: var(--text-primary);
-}
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
 
-.help-nav {
-    display: flex;
-    gap: 8px;
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-dark);
-    flex-wrap: wrap;
-}
+        .help-nav {
+            display: flex;
+            gap: 8px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-dark);
+            flex-wrap: wrap;
+        }
 
-.help-nav-btn {
-    padding: 8px 16px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-}
+        .help-nav-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
 
-.help-nav-btn:hover {
-    border-color: var(--accent-orange);
-    color: var(--text-primary);
-}
+        .help-nav-btn:hover {
+            border-color: var(--accent-orange);
+            color: var(--text-primary);
+        }
 
-.help-nav-btn.active {
-    background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
-    border-color: var(--accent-orange);
-    color: white;
-}
+        .help-nav-btn.active {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
+            border-color: var(--accent-orange);
+            color: white;
+        }
 
-.help-modal-body {
-    padding: 24px;
-    overflow-y: auto;
-    flex: 1;
-}
+        .help-modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
 
-.help-tab-content {
-    display: none;
-}
+        .help-tab-content {
+            display: none;
+        }
 
-.help-tab-content.active {
-    display: block;
-}
+        .help-tab-content.active {
+            display: block;
+        }
 
-.help-section {
-    margin-bottom: 28px;
-}
+        .help-section {
+            margin-bottom: 28px;
+        }
 
-.help-section:last-child {
-    margin-bottom: 0;
-}
+        .help-section:last-child {
+            margin-bottom: 0;
+        }
 
-.help-section h3 {
-    color: var(--accent-orange);
-    font-size: 1.1rem;
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
+        .help-section h3 {
+            color: var(--accent-orange);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-.help-section h4 {
-    color: var(--text-primary);
-    font-size: 0.95rem;
-    margin: 16px 0 8px 0;
-}
+        .help-section p {
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
 
-.help-section p {
-    color: var(--text-secondary);
-    margin-bottom: 12px;
-    line-height: 1.7;
-}
+        .help-section ul, .help-section ol {
+            color: var(--text-secondary);
+            margin-left: 20px;
+            margin-bottom: 12px;
+            line-height: 1.8;
+        }
 
-.help-section ul, .help-section ol {
-    color: var(--text-secondary);
-    margin-left: 20px;
-    margin-bottom: 12px;
-    line-height: 1.8;
-}
+        .help-section li {
+            margin-bottom: 6px;
+        }
 
-.help-section li {
-    margin-bottom: 6px;
-}
+        .help-callout {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            border-left: 3px solid var(--accent-orange);
+        }
 
-.help-callout {
-    background: var(--bg-dark);
-    border-radius: 8px;
-    padding: 16px;
-    margin: 16px 0;
-    border-left: 3px solid var(--accent-orange);
-}
+        .help-callout.tip {
+            border-left-color: var(--accent-green);
+        }
 
-.help-callout.tip {
-    border-left-color: var(--accent-green);
-}
+        .help-callout.info {
+            border-left-color: var(--accent-blue);
+        }
 
-.help-callout.info {
-    border-left-color: var(--accent-blue);
-}
+        .help-callout-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
 
-.help-callout.warning {
-    border-left-color: var(--accent-yellow);
-}
+        .help-callout p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
 
-.help-callout-title {
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 6px;
-    font-size: 0.9rem;
-}
+        .workflow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0;
+        }
 
-.help-callout p {
-    margin-bottom: 0;
-    font-size: 0.9rem;
-}
+        .workflow-step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
 
-.help-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 12px 0;
-    font-size: 0.85rem;
-}
+        .workflow-number {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
 
-.help-table th, .help-table td {
-    padding: 10px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-}
+        .workflow-content {
+            flex: 1;
+        }
 
-.help-table th {
-    background: var(--bg-dark);
-    color: var(--text-primary);
-    font-weight: 600;
-}
+        .workflow-content strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 4px;
+        }
 
-.help-table td {
-    color: var(--text-secondary);
-}
-
-.help-table code {
-    background: var(--bg-dark);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--accent-orange);
-}
-
-.help-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.help-badge.beginner {
-    background: rgba(34, 197, 94, 0.2);
-    color: var(--accent-green);
-}
-
-.help-badge.advanced {
-    background: rgba(139, 92, 246, 0.2);
-    color: var(--accent-purple);
-}
-
-.example-box {
-    background: var(--bg-dark);
-    border-radius: 8px;
-    padding: 16px;
-    margin: 12px 0;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    white-space: pre-wrap;
-    overflow-x: auto;
-    border: 1px solid var(--border);
-}
-
-.workflow-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 16px 0;
-}
-
-.workflow-step {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 12px;
-    background: var(--bg-dark);
-    border-radius: 8px;
-    border: 1px solid var(--border);
-}
-
-.workflow-number {
-    width: 28px;
-    height: 28px;
-    background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.85rem;
-    flex-shrink: 0;
-}
-
-.workflow-content {
-    flex: 1;
-}
-
-.workflow-content strong {
-    color: var(--text-primary);
-    display: block;
-    margin-bottom: 4px;
-}
-
-.workflow-content span {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-}
+        .workflow-content span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
     </style>
 </head>
 <body>
@@ -866,71 +873,90 @@
             <span class="badge">🔄 Keep Error Codes in Sync</span>
         </header>
 
-        <!-- Step 1: Get Error Codes -->
+        <!-- Step 1: Get Error Codes from Portal -->
         <div class="card">
             <div class="card-title">
                 <span class="step-badge">Step 1</span>
-                <span>Download Latest Error Codes</span>
+                <span>Get Error Codes from Developer Portal</span>
             </div>
             
-            <div class="terminal-box">
-                <div class="terminal-header">
-                    <div class="terminal-dot red"></div>
-                    <div class="terminal-dot yellow"></div>
-                    <div class="terminal-dot green"></div>
+            <div class="portal-steps">
+                <div class="portal-step">
+                    <div class="portal-step-num">1</div>
+                    <div class="portal-step-content">
+                        <strong>Open the Developer Portal</strong>
+                        <span>Go to the API documentation and find the <code>/v2/error_codes</code> endpoint</span>
+                    </div>
                 </div>
-                <div class="terminal-content">
-                    $ <code>curl 'https://api.hubstaff.com/v2/error_codes' -H 'Authorization: Bearer YOUR_TOKEN' -o ~/Desktop/error-codes.json</code>
+                <div class="portal-step">
+                    <div class="portal-step-num">2</div>
+                    <div class="portal-step-content">
+                        <strong>Authorize & Send Request</strong>
+                        <span>Select scopes, click <code>Authorize</code>, then click <code>Send</code></span>
+                    </div>
+                </div>
+                <div class="portal-step">
+                    <div class="portal-step-num">3</div>
+                    <div class="portal-step-content">
+                        <strong>Copy the Response</strong>
+                        <span>Select all the JSON from the Response Body and copy it</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="info-box">
-                <span class="info-icon">💡</span>
-                <div class="info-content">
-                    You'll need a valid API token. The response contains all current error codes from Hubstaff's API.
+            <a href="https://developer.hubstaff.com/docs/hubstaff_v2#!/Error32codes/getV2Error_codes" target="_blank" class="portal-link">
+                🌐 Open Developer Portal →
+            </a>
+
+            <div class="input-section">
+                <div class="input-section-title">
+                    <span class="icon">📋</span>
+                    Paste API Response Here
                 </div>
+                <textarea 
+                    id="apiPasteArea" 
+                    class="paste-area" 
+                    placeholder='Paste the JSON response here...
+
+Example:
+{
+  "error_codes": [
+    {"code": 10001, "key": "auth_not_authorized", "message": "..."},
+    ...
+  ]
+}'></textarea>
+                <div id="apiPasteStatus" class="paste-status"></div>
             </div>
         </div>
 
-        <!-- Step 2: Drop Both Files -->
+        <!-- Step 2: Your Error Tool -->
         <div class="card">
             <div class="card-title">
                 <span class="step-badge green">Step 2</span>
-                <span>Drop Both Files</span>
+                <span>Load Your Error Diagnostic Tool</span>
             </div>
 
-            <div class="drop-zones">
-                <div class="drop-zone" id="dropZoneApi">
-                    <div class="drop-icon">📄</div>
-                    <div class="drop-text">error-codes.json</div>
-                    <div class="drop-hint">Live API error codes</div>
-                    <div class="drop-filename" id="apiFileName"></div>
-                    <input type="file" class="file-input" id="fileInputApi" accept=".json">
-                </div>
-
-                <div class="drop-zone" id="dropZoneTool">
-                    <div class="drop-icon">🔧</div>
-                    <div class="drop-text">hubstaff-error-diagnostic-tool.html</div>
-                    <div class="drop-hint">Drop file OR paste below</div>
-                    <div class="drop-filename" id="toolFileName"></div>
-                    <input type="file" class="file-input" id="fileInputTool" accept=".html">
-                </div>
+            <div class="drop-zone" id="dropZoneTool">
+                <div class="drop-icon">🔧</div>
+                <div class="drop-text">hubstaff-error-diagnostic-tool.html</div>
+                <div class="drop-hint">Drag & drop your file here, or click to browse</div>
+                <div class="drop-filename" id="toolFileName"></div>
+                <input type="file" class="file-input" id="fileInputTool" accept=".html">
             </div>
 
-            <!-- Paste option -->
-            <div class="paste-section">
-                <div class="paste-header" onclick="togglePasteArea()">
-                    <span>📋 Or paste your error-diagnostic-tool.html code directly</span>
-                    <span id="pasteToggle">▼</span>
-                </div>
-                <div class="paste-content" id="pasteContent">
-                    <textarea id="pasteArea" placeholder="Paste your Error Diagnostic Tool HTML code here..."></textarea>
-                    <button class="btn btn-secondary" onclick="parseFromPaste()">
-                        <span>✨</span>
-                        <span>Parse Pasted Code</span>
-                    </button>
-                </div>
+            <div class="paste-toggle" onclick="toggleToolPasteArea()">
+                <span>📋 Or paste your HTML code directly</span>
+                <span id="toolPasteToggle">▼</span>
             </div>
+            <div class="paste-content" id="toolPasteContent">
+                <textarea id="toolPasteArea" class="paste-area" placeholder="Paste your Error Diagnostic Tool HTML code here..."></textarea>
+                <button class="btn btn-secondary" onclick="parseFromToolPaste()">
+                    <span>✨</span>
+                    <span>Parse Pasted Code</span>
+                </button>
+            </div>
+
+            <div id="parseStatus"></div>
 
             <div class="compare-btn-wrapper">
                 <button class="btn btn-primary" id="compareBtn" disabled onclick="runComparison()">
@@ -938,8 +964,6 @@
                     <span>Compare & Find Changes</span>
                 </button>
             </div>
-
-            <div id="parseStatus"></div>
         </div>
 
         <!-- Results Section -->
@@ -956,419 +980,123 @@
         </div>
         
         <!-- Footer -->
-<footer class="app-footer">
-    <p>Error Diagnostic Tool Updater v1.0 • <a class="footer-link" onclick="openHelpModal()">📖 User Guide</a> • <a class="footer-link" href="hubstaff-error-diagnostic-tool.html" target="_blank">🔧 Error Diagnostic Tool</a></p>
-</footer>
+        <footer class="app-footer">
+            <p>Error Diagnostic Tool Updater v1.1 • <a class="footer-link" onclick="openHelpModal()">📖 User Guide</a></p>
+        </footer>
     </div>
 
-    <!-- Help/User Guide Modal -->
-<div class="modal-overlay" id="helpModal">
-    <div class="help-modal-content">
-        <div class="modal-header">
-            <h3>📖 User Guide</h3>
-            <button class="modal-close" onclick="closeHelpModal()">&times;</button>
-        </div>
-        
-        <div class="help-nav">
-            <button class="help-nav-btn active" onclick="showHelpTab('quickstart')">🚀 Quick Start</button>
-            <button class="help-nav-btn" onclick="showHelpTab('workflow')">🔄 Update Workflow</button>
-            <button class="help-nav-btn" onclick="showHelpTab('results')">📊 Understanding Results</button>
-            <button class="help-nav-btn" onclick="showHelpTab('glossary')">📘 Glossary</button>
-            <button class="help-nav-btn" onclick="showHelpTab('troubleshooting')">🔧 Troubleshooting</button>
-        </div>
-        
-        <div class="help-modal-body">
-            <!-- Quick Start Tab -->
-            <div class="help-tab-content active" id="help-quickstart">
-                <div class="help-section">
-                    <h3>🎯 What This Tool Does</h3>
-                    <p>This updater keeps your Error Diagnostic Tool synchronized with Hubstaff's live API error codes. It compares what's in the live API against what's in your tool, then tells you exactly what needs to be added or changed.</p>
-                    
-                    <div class="help-callout tip">
-                        <div class="help-callout-title">💡 Why is this important?</div>
-                        <p>Hubstaff occasionally adds new error codes or updates error messages. If your Error Diagnostic Tool is outdated, you might miss new errors when helping customers!</p>
-                    </div>
-                </div>
-                
-                <div class="help-section">
-                    <h3>⚡ 60-Second Guide</h3>
-                    <ol>
-                        <li><strong>Get the live error codes</strong> - Run the curl command in Step 1 (you'll need an API token)</li>
-                        <li><strong>Drop both files</strong> - The JSON you downloaded + your Error Diagnostic Tool HTML</li>
-                        <li><strong>Click Compare</strong> - The tool analyzes both files</li>
-                        <li><strong>Follow the instructions</strong> - Each change has copy-paste code</li>
-                        <li><strong>Save your updated tool</strong> - You're done!</li>
-                    </ol>
-                </div>
-                
-                <div class="help-section">
-                    <h3>🔑 Getting an API Token</h3>
-                    <p>To download the live error codes, you need a Hubstaff API token. Here's how to get one:</p>
-                    <ol>
-                        <li>Log into <strong>developer.hubstaff.com</strong></li>
-                        <li>Go to <strong>My Apps</strong> → Create or select an app</li>
-                        <li>Generate a <strong>Personal Access Token</strong></li>
-                        <li>Copy the token and use it in the curl command</li>
-                    </ol>
-                    
-                    <div class="help-callout info">
-                        <div class="help-callout-title">ℹ️ Token Security</div>
-                        <p>Never share your API token. The curl command runs locally on your computer - no data is sent anywhere except to Hubstaff's API.</p>
-                    </div>
-                </div>
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="help-modal-content">
+            <div class="modal-header">
+                <h3>📖 User Guide</h3>
+                <button class="modal-close" onclick="closeHelpModal()">&times;</button>
             </div>
             
-            <!-- Workflow Tab -->
-            <div class="help-tab-content" id="help-workflow">
-                <div class="help-section">
-                    <h3>🔄 Complete Update Workflow</h3>
-                    
-                    <div class="workflow-steps">
-                        <div class="workflow-step">
-                            <div class="workflow-number">1</div>
-                            <div class="workflow-content">
-                                <strong>Download Live Error Codes</strong>
-                                <span>Run the curl command in Terminal (Mac) or Command Prompt (Windows)</span>
-                            </div>
-                        </div>
-                        <div class="workflow-step">
-                            <div class="workflow-number">2</div>
-                            <div class="workflow-content">
-                                <strong>Load the JSON File</strong>
-                                <span>Drag the downloaded error-codes.json into the left drop zone</span>
-                            </div>
-                        </div>
-                        <div class="workflow-step">
-                            <div class="workflow-number">3</div>
-                            <div class="workflow-content">
-                                <strong>Load Your Tool</strong>
-                                <span>Drag your hubstaff-error-diagnostic-tool.html into the right zone (or paste the code)</span>
-                            </div>
-                        </div>
-                        <div class="workflow-step">
-                            <div class="workflow-number">4</div>
-                            <div class="workflow-content">
-                                <strong>Click Compare</strong>
-                                <span>The tool analyzes both files and shows what's different</span>
-                            </div>
-                        </div>
-                        <div class="workflow-step">
-                            <div class="workflow-number">5</div>
-                            <div class="workflow-content">
-                                <strong>Make the Changes</strong>
-                                <span>Open your HTML in a text editor, use the copy buttons, paste each change</span>
-                            </div>
-                        </div>
-                        <div class="workflow-step">
-                            <div class="workflow-number">6</div>
-                            <div class="workflow-content">
-                                <strong>Save & Test</strong>
-                                <span>Save your HTML file and open it in a browser to verify it works</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="help-section">
-                    <h3>📋 Using the Paste Option</h3>
-                    <p>If you can't drag & drop files, you can paste your HTML code directly:</p>
-                    <ol>
-                        <li>Click <strong>"Or paste your error-diagnostic-tool.html code directly"</strong></li>
-                        <li>Open your HTML file in any text editor</li>
-                        <li>Select all (⌘+A or Ctrl+A) and copy (⌘+C or Ctrl+C)</li>
-                        <li>Paste into the text area</li>
-                        <li>Click <strong>"Parse Pasted Code"</strong></li>
-                    </ol>
-                </div>
-                
-                <div class="help-section">
-                    <h3>⏰ When to Run Updates</h3>
-                    <div class="help-callout">
-                        <div class="help-callout-title">📅 Recommended Schedule</div>
-                        <p><strong>Monthly:</strong> Quick check to catch any new errors<br>
-                        <strong>After API announcements:</strong> When Hubstaff releases API updates<br>
-                        <strong>Before sharing:</strong> Verify your tool is current before sending to teammates</p>
-                    </div>
-                </div>
+            <div class="help-nav">
+                <button class="help-nav-btn active" onclick="showHelpTab('quickstart', this)">🚀 Quick Start</button>
+                <button class="help-nav-btn" onclick="showHelpTab('workflow', this)">🔄 Update Workflow</button>
+                <button class="help-nav-btn" onclick="showHelpTab('results', this)">📊 Understanding Results</button>
             </div>
             
-            <!-- Results Tab -->
-            <div class="help-tab-content" id="help-results">
-                <div class="help-section">
-                    <h3>📊 Understanding the Results</h3>
-                    <p>After comparison, you'll see a summary with four statistics:</p>
-                    
-                    <table class="help-table">
-                        <tr>
-                            <th>Stat</th>
-                            <th>What It Means</th>
-                        </tr>
-                        <tr>
-                            <td><strong>Live API Errors</strong></td>
-                            <td>Total error codes currently in Hubstaff's API</td>
-                        </tr>
-                        <tr>
-                            <td><strong>In Your Tool</strong></td>
-                            <td>Total error codes in your Error Diagnostic Tool</td>
-                        </tr>
-                        <tr>
-                            <td><strong>New Errors</strong></td>
-                            <td>Error codes you need to ADD to your tool</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Message Updates</strong></td>
-                            <td>Errors where the message text has changed</td>
-                        </tr>
-                    </table>
-                </div>
-                
-                <div class="help-section">
-                    <h3>🆕 New Errors <span class="help-badge beginner">Beginner</span></h3>
-                    <p>These are error codes that exist in the live API but are missing from your tool. Each one shows:</p>
-                    <ul>
-                        <li><strong>Error code</strong> - The numeric code (e.g., 14406)</li>
-                        <li><strong>Error key</strong> - The text identifier (e.g., activity_break_required)</li>
-                        <li><strong>Category</strong> - Which type of error it is</li>
-                        <li><strong>Where to add it</strong> - Which error to insert it after</li>
-                    </ul>
-                    
-                    <div class="example-box">Example instruction:
-
-ADD this line after error 14405:
-{"code":14406,"key":"activity_break_required","message":"A break is required."},</div>
-                </div>
-                
-                <div class="help-section">
-                    <h3>📝 Message Updates <span class="help-badge beginner">Beginner</span></h3>
-                    <p>These are errors where the code exists but Hubstaff changed the message text. You'll see:</p>
-                    <ul>
-                        <li><strong>FIND:</strong> The old message text to search for</li>
-                        <li><strong>REPLACE WITH:</strong> The new message text to use</li>
-                    </ul>
-                    
-                    <div class="example-box">FIND:
-"message":"Rate limit exceeded."
-
-REPLACE WITH:
-"message":"Rate limit has been reached. Please wait before making your next request."</div>
-                </div>
-                
-                <div class="help-section">
-                    <h3>🗑️ Removed Errors <span class="help-badge advanced">Advanced</span></h3>
-                    <p>Sometimes errors exist in your tool but are no longer in the live API. These are shown for informational purposes only. You can:</p>
-                    <ul>
-                        <li><strong>Keep them</strong> - For backwards compatibility with older API responses</li>
-                        <li><strong>Remove them</strong> - To keep your tool lean and current</li>
-                    </ul>
-                </div>
-                
-                <div class="help-section">
-                    <h3>🏷️ Error Categories</h3>
-                    <table class="help-table">
-                        <tr>
-                            <th>Category</th>
-                            <th>Code Range</th>
-                            <th>What It Covers</th>
-                        </tr>
-                        <tr>
-                            <td><span class="category-badge category-auth">Auth</span></td>
-                            <td><code>10000-10999</code></td>
-                            <td>Token issues, permissions, authorization</td>
-                        </tr>
-                        <tr>
-                            <td><span class="category-badge category-validation">Validation</span></td>
-                            <td><code>11000-11999</code></td>
-                            <td>Invalid parameters, duplicate records</td>
-                        </tr>
-                        <tr>
-                            <td><span class="category-badge category-resource">Resource</span></td>
-                            <td><code>12000-12999</code></td>
-                            <td>Not found, access denied to resources</td>
-                        </tr>
-                        <tr>
-                            <td><span class="category-badge category-rate">Rate Limit</span></td>
-                            <td><code>13000-13999</code></td>
-                            <td>Too many requests</td>
-                        </tr>
-                        <tr>
-                            <td><span class="category-badge category-time">Time/Activity</span></td>
-                            <td><code>14000-14999</code></td>
-                            <td>Time entries, timesheets, activity</td>
-                        </tr>
-                        <tr>
-                            <td><span class="category-badge category-system">System</span></td>
-                            <td><code>15000-15999</code></td>
-                            <td>Server errors, timeouts</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            
-            <!-- Glossary Tab -->
-            <div class="help-tab-content" id="help-glossary">
-                <div class="help-section">
-                    <h3>📘 Terms Explained</h3>
-                    
-                    <h4>Basic Terms <span class="help-badge beginner">Beginner</span></h4>
-                    <table class="help-table">
-                        <tr>
-                            <th>Term</th>
-                            <th>Simple Explanation</th>
-                        </tr>
-                        <tr>
-                            <td><strong>Error Code</strong></td>
-                            <td>A number that identifies a specific type of error (e.g., 11000)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Error Key</strong></td>
-                            <td>A text name for the error (e.g., "invalid_params") - easier to read than numbers</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Error Message</strong></td>
-                            <td>The human-readable explanation shown to users</td>
-                        </tr>
-                        <tr>
-                            <td><strong>JSON</strong></td>
-                            <td>A file format for data - looks like <code>{"key": "value"}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>curl</strong></td>
-                            <td>A command-line tool that downloads files from the internet</td>
-                        </tr>
-                        <tr>
-                            <td><strong>API Token</strong></td>
-                            <td>A password that proves you're allowed to access the API</td>
-                        </tr>
-                    </table>
-                    
-                    <h4>Technical Terms <span class="help-badge advanced">Advanced</span></h4>
-                    <table class="help-table">
-                        <tr>
-                            <th>Term</th>
-                            <th>Explanation</th>
-                        </tr>
-                        <tr>
-                            <td><strong>Parsing</strong></td>
-                            <td>Reading and extracting data from a file. This tool "parses" your HTML to find the error codes.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Array</strong></td>
-                            <td>A list of items in code, written as <code>[item1, item2, item3]</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Object</strong></td>
-                            <td>A collection of key-value pairs, written as <code>{"code": 11000, "key": "invalid_params"}</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Regex</strong></td>
-                            <td>A pattern used to find text. This tool uses regex to find the errorCodes array in your HTML.</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Bearer Token</strong></td>
-                            <td>An API authentication method where the token is sent in a header</td>
-                        </tr>
-                    </table>
-                </div>
-                
-                <div class="help-section">
-                    <h3>📄 File Formats</h3>
-                    
-                    <h4>API Response Format <span class="help-badge advanced">Advanced</span></h4>
-                    <p>The Hubstaff API returns error codes in this JSON structure:</p>
-                    <div class="example-box">{
-  "error_codes": [
-    {
-      "code": 10001,
-      "key": "auth_not_authorized",
-      "message": "You do not have the access rights..."
-    },
-    {
-      "code": 10002,
-      "key": "auth_bad_request",
-      "message": "The request was invalid."
-    }
-  ]
-}</div>
-                    
-                    <h4>Tool Format <span class="help-badge advanced">Advanced</span></h4>
-                    <p>Your Error Diagnostic Tool stores errors in a JavaScript array:</p>
-                    <div class="example-box">const errorCodes = [
-    {"code":10001,"key":"auth_not_authorized","message":"You do not have..."},
-    {"code":10002,"key":"auth_bad_request","message":"The request was invalid."}
-];</div>
-                </div>
-            </div>
-            
-            <!-- Troubleshooting Tab -->
-            <div class="help-tab-content" id="help-troubleshooting">
-                <div class="help-section">
-                    <h3>🔧 Common Issues</h3>
-                    
-                    <div class="help-callout warning">
-                        <div class="help-callout-title">❌ "Invalid JSON file" Error</div>
-                        <p><strong>Cause:</strong> The downloaded file isn't valid JSON.<br>
-                        <strong>Fix:</strong> Check that the curl command completed successfully. Try opening the file in a text editor - it should start with <code>{</code> or <code>[</code>.</p>
+            <div class="help-modal-body">
+                <!-- Quick Start Tab -->
+                <div class="help-tab-content active" id="help-quickstart">
+                    <div class="help-section">
+                        <h3>🎯 What This Tool Does</h3>
+                        <p>This updater keeps your Error Diagnostic Tool synchronized with Hubstaff's live API error codes. It compares what's in the live API against what's in your tool, then tells you exactly what needs to be added or changed.</p>
+                        
+                        <div class="help-callout tip">
+                            <div class="help-callout-title">💡 Why is this important?</div>
+                            <p>Hubstaff occasionally adds new error codes or updates error messages. If your Error Diagnostic Tool is outdated, you might miss new errors when helping customers!</p>
+                        </div>
                     </div>
                     
-                    <div class="help-callout warning">
-                        <div class="help-callout-title">❌ "Could not parse the HTML file" Error</div>
-                        <p><strong>Cause:</strong> The tool couldn't find the errorCodes array.<br>
-                        <strong>Fix:</strong> Make sure you're using the complete HTML file. The file must contain <code>const errorCodes = [...]</code>.</p>
-                    </div>
-                    
-                    <div class="help-callout warning">
-                        <div class="help-callout-title">❌ curl command fails with 401 error</div>
-                        <p><strong>Cause:</strong> Invalid or expired API token.<br>
-                        <strong>Fix:</strong> Generate a new token at developer.hubstaff.com and try again.</p>
-                    </div>
-                    
-                    <div class="help-callout warning">
-                        <div class="help-callout-title">❌ Changes don't work after pasting</div>
-                        <p><strong>Cause:</strong> Usually a missing comma or syntax error.<br>
-                        <strong>Fix:</strong> Make sure each error object ends with a comma (except the last one). Check for typos.</p>
+                    <div class="help-section">
+                        <h3>⚡ 60-Second Guide</h3>
+                        <ol>
+                            <li><strong>Get live error codes</strong> - Use the Developer Portal to fetch /v2/error_codes</li>
+                            <li><strong>Copy the response</strong> - Select all the JSON and paste it into Step 1</li>
+                            <li><strong>Load your tool</strong> - Drop your HTML file or paste the code</li>
+                            <li><strong>Click Compare</strong> - The tool analyzes both and shows what's different</li>
+                            <li><strong>Follow the instructions</strong> - Each change has copy-paste code</li>
+                        </ol>
                     </div>
                 </div>
                 
-                <div class="help-section">
-                    <h3>✅ Verification Checklist</h3>
-                    <p>After making updates, verify your changes work:</p>
-                    <ol>
-                        <li>Save your HTML file</li>
-                        <li>Open it in a browser</li>
-                        <li>Go to the <strong>Error Browser</strong> tab</li>
-                        <li>Search for the new error code you added</li>
-                        <li>Verify it appears in the list</li>
-                        <li>Click it to check the details are correct</li>
-                    </ol>
+                <!-- Workflow Tab -->
+                <div class="help-tab-content" id="help-workflow">
+                    <div class="help-section">
+                        <h3>🔄 Complete Update Workflow</h3>
+                        
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <div class="workflow-number">1</div>
+                                <div class="workflow-content">
+                                    <strong>Open Developer Portal</strong>
+                                    <span>Go to developer.hubstaff.com and find the error_codes endpoint</span>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="workflow-number">2</div>
+                                <div class="workflow-content">
+                                    <strong>Authorize & Send</strong>
+                                    <span>Use the OAuth2 authorization flow, then click Send</span>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="workflow-number">3</div>
+                                <div class="workflow-content">
+                                    <strong>Copy Response JSON</strong>
+                                    <span>Select all the JSON in the Response Body and copy it</span>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="workflow-number">4</div>
+                                <div class="workflow-content">
+                                    <strong>Paste Here</strong>
+                                    <span>Paste the JSON into the Step 1 text area</span>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="workflow-number">5</div>
+                                <div class="workflow-content">
+                                    <strong>Load Your Tool</strong>
+                                    <span>Drag your HTML file or paste the code</span>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="workflow-number">6</div>
+                                <div class="workflow-content">
+                                    <strong>Compare & Update</strong>
+                                    <span>Click Compare, then follow the instructions for each change</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
-                <div class="help-section">
-                    <h3>💡 Pro Tips</h3>
-                    
-                    <div class="help-callout tip">
-                        <div class="help-callout-title">🔍 Use Find & Replace</div>
-                        <p>For message updates, use your text editor's Find & Replace feature (⌘+H or Ctrl+H) to quickly swap the old message for the new one.</p>
-                    </div>
-                    
-                    <div class="help-callout tip">
-                        <div class="help-callout-title">📋 Keep Error Codes Sorted</div>
-                        <p>Insert new error codes in numerical order within their category. The tool tells you which error to insert after.</p>
-                    </div>
-                    
-                    <div class="help-callout tip">
-                        <div class="help-callout-title">💾 Backup First</div>
-                        <p>Before making changes, copy your HTML file to create a backup. If something goes wrong, you can restore it.</p>
-                    </div>
-                    
-                    <div class="help-callout tip">
-                        <div class="help-callout-title">🔄 Re-run After Changes</div>
-                        <p>After updating your tool, run the comparison again to verify all changes were applied correctly. You should see "No Changes Needed!"</p>
+                <!-- Results Tab -->
+                <div class="help-tab-content" id="help-results">
+                    <div class="help-section">
+                        <h3>📊 Understanding the Results</h3>
+                        <p>After comparison, you'll see a summary with statistics showing how many errors are in each source and what changes are needed.</p>
+                        
+                        <ul>
+                            <li><strong>New Errors</strong> - Error codes you need to ADD to your tool</li>
+                            <li><strong>Message Updates</strong> - Errors where the message text has changed</li>
+                            <li><strong>Removed Errors</strong> - Errors in your tool but not in the API (informational)</li>
+                        </ul>
+                        
+                        <div class="help-callout info">
+                            <div class="help-callout-title">ℹ️ Copy & Paste Instructions</div>
+                            <p>Each change includes ready-to-copy code. Just click the Copy button and paste into your HTML file at the indicated location.</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
     <script>
         let liveErrorCodes = null;
@@ -1376,19 +1104,45 @@ REPLACE WITH:
         let toolGuidanceCodes = [];
         let copyData = {};
 
-        // File handling for API error codes
-        const dropZoneApi = document.getElementById('dropZoneApi');
-        const fileInputApi = document.getElementById('fileInputApi');
+        // API paste area handling
+        const apiPasteArea = document.getElementById('apiPasteArea');
+        apiPasteArea.addEventListener('input', handleApiPaste);
+        apiPasteArea.addEventListener('paste', () => setTimeout(handleApiPaste, 0));
 
-        dropZoneApi.addEventListener('click', () => fileInputApi.click());
-        dropZoneApi.addEventListener('dragover', (e) => { e.preventDefault(); dropZoneApi.classList.add('drag-over'); });
-        dropZoneApi.addEventListener('dragleave', () => dropZoneApi.classList.remove('drag-over'));
-        dropZoneApi.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZoneApi.classList.remove('drag-over');
-            if (e.dataTransfer.files[0]) handleApiFile(e.dataTransfer.files[0]);
-        });
-        fileInputApi.addEventListener('change', (e) => { if (e.target.files[0]) handleApiFile(e.target.files[0]); });
+        function handleApiPaste() {
+            const text = apiPasteArea.value.trim();
+            const statusEl = document.getElementById('apiPasteStatus');
+            
+            if (!text) {
+                apiPasteArea.classList.remove('has-content');
+                statusEl.textContent = '';
+                statusEl.className = 'paste-status';
+                liveErrorCodes = null;
+                updateCompareButton();
+                return;
+            }
+
+            try {
+                const data = JSON.parse(text);
+                // Handle both direct array and {error_codes: [...]} format
+                liveErrorCodes = data.error_codes || data;
+                
+                if (!Array.isArray(liveErrorCodes)) {
+                    throw new Error('Invalid format');
+                }
+                
+                apiPasteArea.classList.add('has-content');
+                statusEl.textContent = `✅ Parsed ${liveErrorCodes.length} error codes`;
+                statusEl.className = 'paste-status success';
+                updateCompareButton();
+            } catch (error) {
+                apiPasteArea.classList.remove('has-content');
+                statusEl.textContent = '❌ Invalid JSON - make sure you copied the entire response';
+                statusEl.className = 'paste-status error';
+                liveErrorCodes = null;
+                updateCompareButton();
+            }
+        }
 
         // File handling for Tool
         const dropZoneTool = document.getElementById('dropZoneTool');
@@ -1403,26 +1157,6 @@ REPLACE WITH:
             if (e.dataTransfer.files[0]) handleToolFile(e.dataTransfer.files[0]);
         });
         fileInputTool.addEventListener('change', (e) => { if (e.target.files[0]) handleToolFile(e.target.files[0]); });
-
-        function handleApiFile(file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    // Handle both direct array and {error_codes: [...]} format
-                    liveErrorCodes = data.error_codes || data;
-                    if (!Array.isArray(liveErrorCodes)) {
-                        throw new Error('Invalid format');
-                    }
-                    dropZoneApi.classList.add('has-file');
-                    document.getElementById('apiFileName').textContent = `✅ ${file.name} (${liveErrorCodes.length} errors)`;
-                    updateCompareButton();
-                } catch (error) {
-                    alert('Invalid JSON file. Expected error codes array.');
-                }
-            };
-            reader.readAsText(file);
-        }
 
         function handleToolFile(file) {
             const reader = new FileReader();
@@ -1479,8 +1213,11 @@ REPLACE WITH:
 
         function showParseStatus() {
             document.getElementById('parseStatus').innerHTML = `
-                <div class="parsed-info">
-                    <strong>Parsed from your tool:</strong> ${toolErrorCodes.length} error codes, ${toolGuidanceCodes.length} with guidance
+                <div class="info-box success" style="margin-top: 1rem;">
+                    <span class="info-icon">✅</span>
+                    <div class="info-content">
+                        <strong>Parsed:</strong> ${toolErrorCodes.length} error codes, ${toolGuidanceCodes.length} with guidance
+                    </div>
                 </div>
             `;
         }
@@ -1490,15 +1227,15 @@ REPLACE WITH:
             btn.disabled = !(liveErrorCodes && toolErrorCodes);
         }
 
-        function togglePasteArea() {
-            const content = document.getElementById('pasteContent');
-            const toggle = document.getElementById('pasteToggle');
+        function toggleToolPasteArea() {
+            const content = document.getElementById('toolPasteContent');
+            const toggle = document.getElementById('toolPasteToggle');
             content.classList.toggle('open');
             toggle.textContent = content.classList.contains('open') ? '▲' : '▼';
         }
 
-        function parseFromPaste() {
-            const html = document.getElementById('pasteArea').value;
+        function parseFromToolPaste() {
+            const html = document.getElementById('toolPasteArea').value;
             if (!html.trim()) {
                 alert('Please paste your HTML code first');
                 return;
@@ -1509,8 +1246,8 @@ REPLACE WITH:
                 dropZoneTool.classList.add('has-file');
                 document.getElementById('toolFileName').textContent = '✅ Parsed from paste';
                 showParseStatus();
-                document.getElementById('pasteContent').classList.remove('open');
-                document.getElementById('pasteToggle').textContent = '▼';
+                document.getElementById('toolPasteContent').classList.remove('open');
+                document.getElementById('toolPasteToggle').textContent = '▼';
                 updateCompareButton();
             } catch (error) {
                 console.error(error);
@@ -1769,41 +1506,37 @@ REPLACE WITH:
         }
 
         // Help Modal Functions
-function openHelpModal() {
-    document.getElementById('helpModal').classList.add('visible');
-}
+        function openHelpModal() {
+            document.getElementById('helpModal').classList.add('visible');
+        }
 
-function closeHelpModal() {
-    document.getElementById('helpModal').classList.remove('visible');
-}
+        function closeHelpModal() {
+            document.getElementById('helpModal').classList.remove('visible');
+        }
 
-function showHelpTab(tabId) {
-    // Update nav buttons
-    document.querySelectorAll('.help-nav-btn').forEach(btn => {
-        btn.classList.remove('active');
-    });
-    event.target.classList.add('active');
-    
-    // Update tab content
-    document.querySelectorAll('.help-tab-content').forEach(content => {
-        content.classList.remove('active');
-    });
-    document.getElementById('help-' + tabId).classList.add('active');
-}
+        function showHelpTab(tabId, btn) {
+            // Update nav buttons
+            document.querySelectorAll('.help-nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.help-tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('help-' + tabId).classList.add('active');
+        }
 
-// Close help modal on overlay click
-document.getElementById('helpModal').addEventListener('click', (e) => {
-    if (e.target === document.getElementById('helpModal')) {
-        closeHelpModal();
-    }
-});
+        // Close help modal on overlay click
+        document.getElementById('helpModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('helpModal')) {
+                closeHelpModal();
+            }
+        });
 
-// Close modal on Escape key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        closeHelpModal();
-    }
-});
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeHelpModal();
+            }
+        });
     </script>
 </body>
 </html>
