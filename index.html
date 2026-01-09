@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Diagnostic Tool Updater</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #39b54a;
+            --primary-dark: #2d9340;
+            --bg-dark: #0a0f1a;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2332;
+            --text-primary: #f0f4f8;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #1e293b;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f97316;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-yellow: #eab308;
+            --accent-teal: #14b8a6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(239, 68, 68, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        }
+
+        .container { max-width: 950px; margin: 0 auto; padding: 2rem; }
+
+        header { text-align: center; margin-bottom: 2rem; padding: 2rem 0; }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-orange) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle { color: var(--text-secondary); margin-top: 0.5rem; font-size: 1rem; }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-badge {
+            background: var(--accent-purple);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .step-badge.green { background: var(--accent-green); }
+        .step-badge.blue { background: var(--accent-blue); }
+        .step-badge.orange { background: var(--accent-orange); }
+
+        .drop-zones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .drop-zones { grid-template-columns: 1fr; }
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: var(--primary);
+            background: rgba(57, 181, 74, 0.05);
+        }
+
+        .drop-zone.has-file {
+            border-color: var(--accent-green);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .drop-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5; }
+        .drop-zone.has-file .drop-icon { opacity: 1; }
+        .drop-text { color: var(--text-secondary); margin-bottom: 0.25rem; font-weight: 500; }
+        .drop-hint { font-size: 0.8rem; color: var(--text-muted); }
+        .drop-filename {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .file-input { display: none; }
+
+        .terminal-box {
+            background: #1a1a2e;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .terminal-header { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .terminal-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .terminal-dot.red { background: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; }
+        .terminal-dot.green { background: #27c93f; }
+
+        .terminal-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+        }
+
+        .terminal-content code {
+            display: block;
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, var(--accent-red) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .compare-btn-wrapper {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .paste-section {
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .paste-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--bg-dark);
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .paste-header:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .paste-content {
+            display: none;
+            padding: 1rem;
+            background: var(--bg-dark);
+            border-top: 1px solid var(--border);
+        }
+
+        .paste-content.open { display: block; }
+
+        .paste-content textarea {
+            width: 100%;
+            height: 150px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            resize: vertical;
+            margin-bottom: 0.75rem;
+        }
+
+        .paste-content textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .paste-content textarea::placeholder { color: var(--text-muted); }
+
+        .parsed-info {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .parsed-info strong { color: var(--text-secondary); }
+
+        .results-section { display: none; }
+        .results-section.show { display: block; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .stat-label { font-size: 0.8rem; color: var(--text-muted); }
+        .stat-new .stat-value { color: var(--accent-green); }
+        .stat-total .stat-value { color: var(--accent-blue); }
+        .stat-current .stat-value { color: var(--accent-teal); }
+        .stat-guidance .stat-value { color: var(--accent-purple); }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .info-box.success {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.2);
+        }
+
+        .info-box.warning {
+            background: rgba(249, 115, 22, 0.1);
+            border-color: rgba(249, 115, 22, 0.2);
+        }
+
+        .info-icon { font-size: 1.25rem; flex-shrink: 0; }
+        .info-content { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+
+        .change-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .change-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 100%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .change-header.new-error {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(249, 115, 22, 0.05) 100%);
+        }
+
+        .change-header.updated {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+        }
+
+        .change-number {
+            width: 36px;
+            height: 36px;
+            background: var(--accent-orange);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .change-number.purple { background: var(--accent-purple); }
+        .change-number.green { background: var(--accent-green); }
+
+        .change-title { flex: 1; }
+        .change-title h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .change-title p { font-size: 0.85rem; color: var(--text-muted); }
+
+        .change-body { padding: 1.5rem; }
+
+        .category-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .category-auth { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .category-validation { background: rgba(234, 179, 8, 0.15); color: var(--accent-yellow); }
+        .category-resource { background: rgba(23, 162, 184, 0.15); color: var(--accent-teal); }
+        .category-rate { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+        .category-time { background: rgba(249, 115, 22, 0.15); color: var(--accent-orange); }
+        .category-system { background: rgba(148, 163, 184, 0.15); color: var(--text-secondary); }
+
+        .code-block {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            position: relative;
+            margin: 0.75rem 0;
+        }
+
+        .code-block.add-block { border-left: 3px solid var(--accent-green); }
+        .code-block.find-block { border-left: 3px solid var(--accent-red); }
+
+        .code-block pre {
+            margin: 0;
+            color: var(--text-secondary);
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .code-block .line { display: block; padding: 2px 0; }
+        .code-block .line.new {
+            background: rgba(34, 197, 94, 0.15);
+            margin: 0 -1rem;
+            padding: 2px 1rem;
+            color: var(--accent-green);
+        }
+        .code-block .line.highlight {
+            background: rgba(239, 68, 68, 0.15);
+            margin: 0 -1rem;
+            padding: 2px 1rem;
+            color: var(--text-primary);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .copy-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .helper-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .helper-text strong { color: var(--text-primary); }
+
+        .helper-text code {
+            background: var(--bg-dark);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+        }
+
+        .section-label.add {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--accent-green);
+        }
+
+        .section-label.find {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+        }
+
+        .no-changes { text-align: center; padding: 3rem; }
+        .no-changes-icon { font-size: 4rem; margin-bottom: 1rem; }
+        .no-changes h3 { color: var(--accent-green); margin-bottom: 0.5rem; }
+        .no-changes p { color: var(--text-muted); }
+
+        .keyboard-shortcut {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: var(--bg-dark);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .keyboard-shortcut kbd {
+            background: var(--bg-card);
+            padding: 0.1rem 0.35rem;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .tip-box {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .tip-box strong { color: var(--accent-purple); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">⚠️</div>
+                <h1>Error Tool Updater</h1>
+            </div>
+            <p class="subtitle">Compare live API error codes with your Error Diagnostic Tool</p>
+            <span class="badge">🔄 Keep Error Codes in Sync</span>
+        </header>
+
+        <!-- Step 1: Get Error Codes -->
+        <div class="card">
+            <div class="card-title">
+                <span class="step-badge">Step 1</span>
+                <span>Download Latest Error Codes</span>
+            </div>
+            
+            <div class="terminal-box">
+                <div class="terminal-header">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                </div>
+                <div class="terminal-content">
+                    $ <code>curl 'https://api.hubstaff.com/v2/error_codes' -H 'Authorization: Bearer YOUR_TOKEN' -o ~/Desktop/error-codes.json</code>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <span class="info-icon">💡</span>
+                <div class="info-content">
+                    You'll need a valid API token. The response contains all current error codes from Hubstaff's API.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Drop Both Files -->
+        <div class="card">
+            <div class="card-title">
+                <span class="step-badge green">Step 2</span>
+                <span>Drop Both Files</span>
+            </div>
+
+            <div class="drop-zones">
+                <div class="drop-zone" id="dropZoneApi">
+                    <div class="drop-icon">📄</div>
+                    <div class="drop-text">error-codes.json</div>
+                    <div class="drop-hint">Live API error codes</div>
+                    <div class="drop-filename" id="apiFileName"></div>
+                    <input type="file" class="file-input" id="fileInputApi" accept=".json">
+                </div>
+
+                <div class="drop-zone" id="dropZoneTool">
+                    <div class="drop-icon">🔧</div>
+                    <div class="drop-text">hubstaff-error-diagnostic-tool.html</div>
+                    <div class="drop-hint">Drop file OR paste below</div>
+                    <div class="drop-filename" id="toolFileName"></div>
+                    <input type="file" class="file-input" id="fileInputTool" accept=".html">
+                </div>
+            </div>
+
+            <!-- Paste option -->
+            <div class="paste-section">
+                <div class="paste-header" onclick="togglePasteArea()">
+                    <span>📋 Or paste your error-diagnostic-tool.html code directly</span>
+                    <span id="pasteToggle">▼</span>
+                </div>
+                <div class="paste-content" id="pasteContent">
+                    <textarea id="pasteArea" placeholder="Paste your Error Diagnostic Tool HTML code here..."></textarea>
+                    <button class="btn btn-secondary" onclick="parseFromPaste()">
+                        <span>✨</span>
+                        <span>Parse Pasted Code</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="compare-btn-wrapper">
+                <button class="btn btn-primary" id="compareBtn" disabled onclick="runComparison()">
+                    <span>🔍</span>
+                    <span>Compare & Find Changes</span>
+                </button>
+            </div>
+
+            <div id="parseStatus"></div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="card">
+                <div class="card-title">
+                    <span class="step-badge blue">Results</span>
+                    <span>Comparison Complete</span>
+                </div>
+                <div class="stats-grid" id="statsGrid"></div>
+                <div id="summaryBox"></div>
+            </div>
+            <div id="instructionsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let liveErrorCodes = null;
+        let toolErrorCodes = null;
+        let toolGuidanceCodes = [];
+        let copyData = {};
+
+        // File handling for API error codes
+        const dropZoneApi = document.getElementById('dropZoneApi');
+        const fileInputApi = document.getElementById('fileInputApi');
+
+        dropZoneApi.addEventListener('click', () => fileInputApi.click());
+        dropZoneApi.addEventListener('dragover', (e) => { e.preventDefault(); dropZoneApi.classList.add('drag-over'); });
+        dropZoneApi.addEventListener('dragleave', () => dropZoneApi.classList.remove('drag-over'));
+        dropZoneApi.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZoneApi.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) handleApiFile(e.dataTransfer.files[0]);
+        });
+        fileInputApi.addEventListener('change', (e) => { if (e.target.files[0]) handleApiFile(e.target.files[0]); });
+
+        // File handling for Tool
+        const dropZoneTool = document.getElementById('dropZoneTool');
+        const fileInputTool = document.getElementById('fileInputTool');
+
+        dropZoneTool.addEventListener('click', () => fileInputTool.click());
+        dropZoneTool.addEventListener('dragover', (e) => { e.preventDefault(); dropZoneTool.classList.add('drag-over'); });
+        dropZoneTool.addEventListener('dragleave', () => dropZoneTool.classList.remove('drag-over'));
+        dropZoneTool.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZoneTool.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) handleToolFile(e.dataTransfer.files[0]);
+        });
+        fileInputTool.addEventListener('change', (e) => { if (e.target.files[0]) handleToolFile(e.target.files[0]); });
+
+        function handleApiFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    // Handle both direct array and {error_codes: [...]} format
+                    liveErrorCodes = data.error_codes || data;
+                    if (!Array.isArray(liveErrorCodes)) {
+                        throw new Error('Invalid format');
+                    }
+                    dropZoneApi.classList.add('has-file');
+                    document.getElementById('apiFileName').textContent = `✅ ${file.name} (${liveErrorCodes.length} errors)`;
+                    updateCompareButton();
+                } catch (error) {
+                    alert('Invalid JSON file. Expected error codes array.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function handleToolFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    parseToolHtml(e.target.result);
+                    dropZoneTool.classList.add('has-file');
+                    document.getElementById('toolFileName').textContent = '✅ ' + file.name;
+                    showParseStatus();
+                    updateCompareButton();
+                } catch (error) {
+                    console.error(error);
+                    alert('Could not parse the HTML file. Make sure it\'s your Error Diagnostic Tool.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseToolHtml(html) {
+            // Extract errorCodes array
+            const errorCodesMatch = html.match(/const\s+errorCodes\s*=\s*\[([\s\S]*?)\];/);
+            if (!errorCodesMatch) {
+                throw new Error('Could not find errorCodes array');
+            }
+            
+            // Parse the error codes
+            const errorCodesStr = '[' + errorCodesMatch[1] + ']';
+            try {
+                toolErrorCodes = JSON.parse(errorCodesStr);
+            } catch {
+                // Try to extract manually if JSON parse fails
+                toolErrorCodes = [];
+                const regex = /\{"code":(\d+),"key":"([^"]+)","message":"([^"]+)"\}/g;
+                let match;
+                while ((match = regex.exec(errorCodesMatch[1])) !== null) {
+                    toolErrorCodes.push({
+                        code: parseInt(match[1]),
+                        key: match[2],
+                        message: match[3]
+                    });
+                }
+            }
+
+            // Extract supportGuidance keys
+            const guidanceMatch = html.match(/const\s+supportGuidance\s*=\s*\{([\s\S]*?)\n\s{8}\};/);
+            toolGuidanceCodes = [];
+            if (guidanceMatch) {
+                const guidanceKeys = guidanceMatch[1].match(/(\d+):\s*\{/g);
+                if (guidanceKeys) {
+                    toolGuidanceCodes = guidanceKeys.map(k => parseInt(k.match(/\d+/)[0]));
+                }
+            }
+        }
+
+        function showParseStatus() {
+            document.getElementById('parseStatus').innerHTML = `
+                <div class="parsed-info">
+                    <strong>Parsed from your tool:</strong> ${toolErrorCodes.length} error codes, ${toolGuidanceCodes.length} with guidance
+                </div>
+            `;
+        }
+
+        function updateCompareButton() {
+            const btn = document.getElementById('compareBtn');
+            btn.disabled = !(liveErrorCodes && toolErrorCodes);
+        }
+
+        function togglePasteArea() {
+            const content = document.getElementById('pasteContent');
+            const toggle = document.getElementById('pasteToggle');
+            content.classList.toggle('open');
+            toggle.textContent = content.classList.contains('open') ? '▲' : '▼';
+        }
+
+        function parseFromPaste() {
+            const html = document.getElementById('pasteArea').value;
+            if (!html.trim()) {
+                alert('Please paste your HTML code first');
+                return;
+            }
+
+            try {
+                parseToolHtml(html);
+                dropZoneTool.classList.add('has-file');
+                document.getElementById('toolFileName').textContent = '✅ Parsed from paste';
+                showParseStatus();
+                document.getElementById('pasteContent').classList.remove('open');
+                document.getElementById('pasteToggle').textContent = '▼';
+                updateCompareButton();
+            } catch (error) {
+                console.error(error);
+                alert('Could not parse the HTML. Make sure you pasted the complete file.');
+            }
+        }
+
+        function getCategory(code) {
+            if (code >= 10000 && code < 11000) return 'auth';
+            if (code >= 11000 && code < 12000) return 'validation';
+            if (code >= 12000 && code < 13000) return 'resource';
+            if (code >= 13000 && code < 14000) return 'rate';
+            if (code >= 14000 && code < 15000) return 'time';
+            if (code >= 15000 && code < 16000) return 'system';
+            return 'unknown';
+        }
+
+        function getCategoryName(cat) {
+            const names = {
+                auth: 'Authentication',
+                validation: 'Validation',
+                resource: 'Resource',
+                rate: 'Rate Limit',
+                time: 'Time/Activity',
+                system: 'System'
+            };
+            return names[cat] || 'Unknown';
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function runComparison() {
+            const toolCodeSet = new Set(toolErrorCodes.map(e => e.code));
+            const liveCodeSet = new Set(liveErrorCodes.map(e => e.code));
+
+            const newErrors = [];
+            const updatedErrors = [];
+
+            // Find new errors
+            for (const liveError of liveErrorCodes) {
+                if (!toolCodeSet.has(liveError.code)) {
+                    newErrors.push(liveError);
+                } else {
+                    // Check if message changed
+                    const toolError = toolErrorCodes.find(e => e.code === liveError.code);
+                    if (toolError && toolError.message !== liveError.message) {
+                        updatedErrors.push({
+                            code: liveError.code,
+                            key: liveError.key,
+                            oldMessage: toolError.message,
+                            newMessage: liveError.message
+                        });
+                    }
+                }
+            }
+
+            // Find removed errors (in tool but not in live)
+            const removedErrors = toolErrorCodes.filter(e => !liveCodeSet.has(e.code));
+
+            displayResults(newErrors, updatedErrors, removedErrors);
+        }
+
+        function displayResults(newErrors, updatedErrors, removedErrors) {
+            document.getElementById('resultsSection').classList.add('show');
+            copyData = {};
+
+            const totalChanges = newErrors.length + updatedErrors.length;
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card stat-total">
+                    <div class="stat-value">${liveErrorCodes.length}</div>
+                    <div class="stat-label">Live API Errors</div>
+                </div>
+                <div class="stat-card stat-current">
+                    <div class="stat-value">${toolErrorCodes.length}</div>
+                    <div class="stat-label">In Your Tool</div>
+                </div>
+                <div class="stat-card stat-new">
+                    <div class="stat-value">${newErrors.length}</div>
+                    <div class="stat-label">New Errors</div>
+                </div>
+                <div class="stat-card stat-guidance">
+                    <div class="stat-value">${updatedErrors.length}</div>
+                    <div class="stat-label">Message Updates</div>
+                </div>
+            `;
+
+            if (totalChanges === 0) {
+                document.getElementById('summaryBox').innerHTML = `
+                    <div class="info-box success">
+                        <span class="info-icon">🎉</span>
+                        <div class="info-content">
+                            <strong>Your tool is up to date!</strong><br>
+                            All ${liveErrorCodes.length} error codes match the live API.
+                        </div>
+                    </div>
+                `;
+                document.getElementById('instructionsContainer').innerHTML = `
+                    <div class="no-changes">
+                        <div class="no-changes-icon">✅</div>
+                        <h3>No Changes Needed!</h3>
+                        <p>Your Error Diagnostic Tool has all the latest error codes.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('summaryBox').innerHTML = `
+                <div class="info-box warning">
+                    <span class="info-icon">⚠️</span>
+                    <div class="info-content">
+                        <strong>${totalChanges} change${totalChanges !== 1 ? 's' : ''} found!</strong><br>
+                        Follow each step below. Use <span class="keyboard-shortcut"><kbd>⌘</kbd> + <kbd>F</kbd></span> (Mac) or <span class="keyboard-shortcut"><kbd>Ctrl</kbd> + <kbd>F</kbd></span> (Windows) to find code.
+                    </div>
+                </div>
+            `;
+
+            let html = '';
+            let changeNum = 0;
+
+            // New errors
+            for (const error of newErrors) {
+                changeNum++;
+                const category = getCategory(error.code);
+                const changeId = `change-${changeNum}`;
+
+                // Find the last error in the same category to insert after
+                const sameCategory = toolErrorCodes
+                    .filter(e => getCategory(e.code) === category)
+                    .sort((a, b) => a.code - b.code);
+                
+                const lastInCategory = sameCategory[sameCategory.length - 1];
+                const insertAfter = lastInCategory || toolErrorCodes[toolErrorCodes.length - 1];
+
+                const newLine = `{"code":${error.code},"key":"${error.key}","message":"${error.message}"}`;
+                copyData[`${changeId}-new`] = newLine;
+
+                html += `
+                    <div class="change-card">
+                        <div class="change-header new-error">
+                            <div class="change-number">${changeNum}</div>
+                            <div class="change-title">
+                                <h3>
+                                    <span class="category-badge category-${category}">${getCategoryName(category)}</span>
+                                    New Error: ${error.code}
+                                </h3>
+                                <p>${error.key}</p>
+                            </div>
+                        </div>
+                        <div class="change-body">
+                            <p class="helper-text">
+                                <strong>Find</strong> the <code>errorCodes</code> array and add this after error <code>${insertAfter.code}</code>:
+                            </p>
+                            
+                            <div class="section-label add">
+                                <span>➕</span> ADD this line:
+                            </div>
+                            <div class="code-block add-block">
+                                <button class="copy-btn" data-copy-id="${changeId}-new">📋 Copy</button>
+                                <pre><span class="line new">${escapeHtml(newLine)},</span></pre>
+                            </div>
+
+                            <div class="tip-box">
+                                <strong>💡 Tip:</strong> Add after <code>{"code":${insertAfter.code},"key":"${insertAfter.key}",...}</code> and don't forget the comma!
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Updated messages
+            for (const error of updatedErrors) {
+                changeNum++;
+                const category = getCategory(error.code);
+                const changeId = `change-${changeNum}`;
+
+                const oldLine = `"message":"${error.oldMessage}"`;
+                const newLine = `"message":"${error.newMessage}"`;
+                
+                copyData[`${changeId}-find`] = oldLine;
+                copyData[`${changeId}-replace`] = newLine;
+
+                html += `
+                    <div class="change-card">
+                        <div class="change-header updated">
+                            <div class="change-number purple">${changeNum}</div>
+                            <div class="change-title">
+                                <h3>
+                                    <span class="category-badge category-${category}">${getCategoryName(category)}</span>
+                                    Message Update: ${error.code}
+                                </h3>
+                                <p>${error.key}</p>
+                            </div>
+                        </div>
+                        <div class="change-body">
+                            <p class="helper-text">
+                                <strong>Find error ${error.code}</strong> and update its message:
+                            </p>
+                            
+                            <div class="section-label find">
+                                <span>🔍</span> FIND:
+                            </div>
+                            <div class="code-block find-block">
+                                <button class="copy-btn" data-copy-id="${changeId}-find">📋 Copy</button>
+                                <pre><span class="line highlight">${escapeHtml(oldLine)}</span></pre>
+                            </div>
+
+                            <div class="section-label add">
+                                <span>✏️</span> REPLACE WITH:
+                            </div>
+                            <div class="code-block add-block">
+                                <button class="copy-btn" data-copy-id="${changeId}-replace">📋 Copy</button>
+                                <pre><span class="line new">${escapeHtml(newLine)}</span></pre>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Removed errors (informational)
+            if (removedErrors.length > 0) {
+                html += `
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="step-badge orange">Info</span>
+                            <span>${removedErrors.length} Error${removedErrors.length !== 1 ? 's' : ''} No Longer in API</span>
+                        </div>
+                        <p class="helper-text">These errors exist in your tool but weren't found in the live API. You may want to keep them for backwards compatibility or remove them:</p>
+                        <ul style="margin-left: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+                            ${removedErrors.map(e => `<li><strong>${e.code}</strong> - ${e.key}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            document.getElementById('instructionsContainer').innerHTML = html;
+
+            // Add copy handlers
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const copyId = this.getAttribute('data-copy-id');
+                    const textToCopy = copyData[copyId];
+                    
+                    if (textToCopy) {
+                        navigator.clipboard.writeText(textToCopy).then(() => {
+                            this.textContent = '✅ Copied!';
+                            setTimeout(() => this.textContent = '📋 Copy', 2000);
+                        });
+                    }
+                });
+            });
+
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
