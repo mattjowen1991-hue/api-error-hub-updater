@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error Diagnostic Tool Updater</title>
+    <title>API Support Hub Updater</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #39b54a;
-            --primary-dark: #2d9340;
+            --primary: #10b981;
+            --primary-dark: #059669;
             --bg-dark: #0a0f1a;
             --bg-card: #111827;
             --bg-card-hover: #1a2332;
@@ -33,7 +33,7 @@
             color: var(--text-primary);
             min-height: 100vh;
             background-image: 
-                radial-gradient(ellipse at top, rgba(239, 68, 68, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at top, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
                 radial-gradient(ellipse at bottom right, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
         }
 
@@ -52,18 +52,19 @@
         .logo-icon {
             width: 48px;
             height: 48px;
-            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-orange) 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.5rem;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
         }
 
         h1 {
             font-size: 2rem;
             font-weight: 700;
-            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-orange) 100%);
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -73,7 +74,7 @@
 
         .badge {
             display: inline-block;
-            background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             padding: 0.25rem 0.75rem;
             border-radius: 20px;
@@ -132,7 +133,7 @@
         .portal-step-num {
             width: 28px;
             height: 28px;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             border-radius: 50%;
             display: flex;
@@ -164,25 +165,25 @@
             border-radius: 4px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.8rem;
-            color: var(--accent-orange);
+            color: var(--primary);
         }
 
         .portal-link {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            color: var(--accent-blue);
+            color: var(--primary);
             text-decoration: none;
             font-weight: 500;
             margin-top: 0.5rem;
             padding: 0.5rem 1rem;
-            background: rgba(59, 130, 246, 0.1);
+            background: rgba(16, 185, 129, 0.1);
             border-radius: 8px;
             transition: all 0.2s;
         }
 
         .portal-link:hover {
-            background: rgba(59, 130, 246, 0.2);
+            background: rgba(16, 185, 129, 0.2);
             color: var(--text-primary);
         }
 
@@ -220,7 +221,7 @@
 
         .paste-area:focus {
             outline: none;
-            border-color: var(--accent-blue);
+            border-color: var(--primary);
             border-style: solid;
         }
 
@@ -258,7 +259,7 @@
 
         .drop-zone:hover, .drop-zone.drag-over {
             border-color: var(--primary);
-            background: rgba(57, 181, 74, 0.05);
+            background: rgba(16, 185, 129, 0.05);
         }
 
         .drop-zone.has-file {
@@ -342,13 +343,14 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, var(--accent-orange) 0%, var(--accent-red) 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
         }
 
         .btn-primary:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
         }
 
         .btn-primary:disabled {
@@ -439,7 +441,7 @@
         }
 
         .change-header.new-error {
-            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(249, 115, 22, 0.05) 100%);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
         }
 
         .change-header.updated {
@@ -449,7 +451,7 @@
         .change-number {
             width: 36px;
             height: 36px;
-            background: var(--accent-orange);
+            background: var(--primary);
             color: white;
             border-radius: 50%;
             display: flex;
@@ -487,7 +489,7 @@
 
         .category-auth { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
         .category-validation { background: rgba(234, 179, 8, 0.15); color: var(--accent-yellow); }
-        .category-resource { background: rgba(23, 162, 184, 0.15); color: var(--accent-teal); }
+        .category-resource { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
         .category-rate { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
         .category-time { background: rgba(249, 115, 22, 0.15); color: var(--accent-orange); }
         .category-system { background: rgba(148, 163, 184, 0.15); color: var(--text-secondary); }
@@ -634,14 +636,14 @@
         }
 
         .footer-link {
-            color: var(--accent-orange);
+            color: var(--primary);
             text-decoration: none;
             cursor: pointer;
             transition: color 0.2s;
         }
 
         .footer-link:hover {
-            color: var(--accent-red);
+            color: var(--accent-green);
             text-decoration: underline;
         }
 
@@ -729,13 +731,13 @@
         }
 
         .help-nav-btn:hover {
-            border-color: var(--accent-orange);
+            border-color: var(--primary);
             color: var(--text-primary);
         }
 
         .help-nav-btn.active {
-            background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
-            border-color: var(--accent-orange);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
             color: white;
         }
 
@@ -762,7 +764,7 @@
         }
 
         .help-section h3 {
-            color: var(--accent-orange);
+            color: var(--primary);
             font-size: 1.1rem;
             margin-bottom: 12px;
             display: flex;
@@ -792,7 +794,7 @@
             border-radius: 8px;
             padding: 16px;
             margin: 16px 0;
-            border-left: 3px solid var(--accent-orange);
+            border-left: 3px solid var(--primary);
         }
 
         .help-callout.tip {
@@ -835,7 +837,7 @@
         .workflow-number {
             width: 28px;
             height: 28px;
-            background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             border-radius: 50%;
             display: flex;
@@ -866,11 +868,11 @@
     <div class="container">
         <header>
             <div class="logo">
-                <div class="logo-icon">⚠️</div>
-                <h1>Error Tool Updater</h1>
+                <div class="logo-icon">🔄</div>
+                <h1>API Support Hub Updater</h1>
             </div>
-            <p class="subtitle">Compare live API error codes with your Error Diagnostic Tool</p>
-            <span class="badge">🔄 Keep Error Codes in Sync</span>
+            <p class="subtitle">Compare live API error codes with your API Support Hub</p>
+            <span class="badge">⚡ Keep Error Codes in Sync</span>
         </header>
 
         <!-- Step 1: Get Error Codes from Portal -->
@@ -904,7 +906,7 @@
                 </div>
             </div>
 
-            <a href="https://developer.hubstaff.com/docs/hubstaff_v2#!/Error32codes/getV2Error_codes" target="_blank" class="portal-link">
+            <a href="https://developer.hubstaff.com/docs/hubstaff_v2#tag/errors" target="_blank" class="portal-link">
                 🌐 Open Developer Portal →
             </a>
 
@@ -929,16 +931,16 @@ Example:
             </div>
         </div>
 
-        <!-- Step 2: Your Error Tool -->
+        <!-- Step 2: Your API Support Hub -->
         <div class="card">
             <div class="card-title">
                 <span class="step-badge green">Step 2</span>
-                <span>Load Your Error Diagnostic Tool</span>
+                <span>Load Your API Support Hub</span>
             </div>
 
             <div class="drop-zone" id="dropZoneTool">
-                <div class="drop-icon">🔧</div>
-                <div class="drop-text">hubstaff-error-diagnostic-tool.html</div>
+                <div class="drop-icon">⚡</div>
+                <div class="drop-text">hubstaff-api-support-hub.html</div>
                 <div class="drop-hint">Drag & drop your file here, or click to browse</div>
                 <div class="drop-filename" id="toolFileName"></div>
                 <input type="file" class="file-input" id="fileInputTool" accept=".html">
@@ -949,7 +951,7 @@ Example:
                 <span id="toolPasteToggle">▼</span>
             </div>
             <div class="paste-content" id="toolPasteContent">
-                <textarea id="toolPasteArea" class="paste-area" placeholder="Paste your Error Diagnostic Tool HTML code here..."></textarea>
+                <textarea id="toolPasteArea" class="paste-area" placeholder="Paste your API Support Hub HTML code here..."></textarea>
                 <button class="btn btn-secondary" onclick="parseFromToolPaste()">
                     <span>✨</span>
                     <span>Parse Pasted Code</span>
@@ -981,7 +983,7 @@ Example:
         
         <!-- Footer -->
         <footer class="app-footer">
-            <p>Error Diagnostic Tool Updater v1.1 • <a class="footer-link" onclick="openHelpModal()">📖 User Guide</a></p>
+            <p>API Support Hub Updater v2.0 • <a class="footer-link" onclick="openHelpModal()">📖 User Guide</a> • Part of the API Support Hub toolkit</p>
         </footer>
     </div>
 
@@ -1004,11 +1006,11 @@ Example:
                 <div class="help-tab-content active" id="help-quickstart">
                     <div class="help-section">
                         <h3>🎯 What This Tool Does</h3>
-                        <p>This updater keeps your Error Diagnostic Tool synchronized with Hubstaff's live API error codes. It compares what's in the live API against what's in your tool, then tells you exactly what needs to be added or changed.</p>
+                        <p>This updater keeps your API Support Hub synchronized with Hubstaff's live API error codes. It compares what's in the live API against what's in your hub, then tells you exactly what needs to be added or changed.</p>
                         
                         <div class="help-callout tip">
                             <div class="help-callout-title">💡 Why is this important?</div>
-                            <p>Hubstaff occasionally adds new error codes or updates error messages. If your Error Diagnostic Tool is outdated, you might miss new errors when helping customers!</p>
+                            <p>Hubstaff occasionally adds new error codes or updates error messages. If your API Support Hub is outdated, you might miss new errors when helping customers!</p>
                         </div>
                     </div>
                     
@@ -1017,10 +1019,19 @@ Example:
                         <ol>
                             <li><strong>Get live error codes</strong> - Use the Developer Portal to fetch /v2/error_codes</li>
                             <li><strong>Copy the response</strong> - Select all the JSON and paste it into Step 1</li>
-                            <li><strong>Load your tool</strong> - Drop your HTML file or paste the code</li>
+                            <li><strong>Load your hub</strong> - Drop your HTML file or paste the code</li>
                             <li><strong>Click Compare</strong> - The tool analyzes both and shows what's different</li>
                             <li><strong>Follow the instructions</strong> - Each change has copy-paste code</li>
                         </ol>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📡 Data Source</h3>
+                        <p>Error codes come from the official Hubstaff API endpoint:</p>
+                        <div class="help-callout info">
+                            <div class="help-callout-title">GET /v2/error_codes</div>
+                            <p>Documentation: <a href="https://developer.hubstaff.com/docs/hubstaff_v2#tag/errors" target="_blank" style="color: var(--primary);">developer.hubstaff.com/docs/hubstaff_v2#tag/errors</a></p>
+                        </div>
                     </div>
                 </div>
                 
@@ -1061,8 +1072,8 @@ Example:
                             <div class="workflow-step">
                                 <div class="workflow-number">5</div>
                                 <div class="workflow-content">
-                                    <strong>Load Your Tool</strong>
-                                    <span>Drag your HTML file or paste the code</span>
+                                    <strong>Load Your Hub</strong>
+                                    <span>Drag your hubstaff-api-support-hub.html file or paste the code</span>
                                 </div>
                             </div>
                             <div class="workflow-step">
@@ -1083,14 +1094,19 @@ Example:
                         <p>After comparison, you'll see a summary with statistics showing how many errors are in each source and what changes are needed.</p>
                         
                         <ul>
-                            <li><strong>New Errors</strong> - Error codes you need to ADD to your tool</li>
+                            <li><strong>New Errors</strong> - Error codes you need to ADD to your hub</li>
                             <li><strong>Message Updates</strong> - Errors where the message text has changed</li>
-                            <li><strong>Removed Errors</strong> - Errors in your tool but not in the API (informational)</li>
+                            <li><strong>Removed Errors</strong> - Errors in your hub but not in the API (informational)</li>
                         </ul>
                         
                         <div class="help-callout info">
                             <div class="help-callout-title">ℹ️ Copy & Paste Instructions</div>
                             <p>Each change includes ready-to-copy code. Just click the Copy button and paste into your HTML file at the indicated location.</p>
+                        </div>
+
+                        <div class="help-callout tip">
+                            <div class="help-callout-title">💡 Don't Forget Guidance!</div>
+                            <p>New error codes won't have support guidance by default. After adding new errors, consider adding entries to the <code>supportGuidance</code> object for errors you expect to see frequently.</p>
                         </div>
                     </div>
                 </div>
@@ -1132,7 +1148,7 @@ Example:
                 }
                 
                 apiPasteArea.classList.add('has-content');
-                statusEl.textContent = `✅ Parsed ${liveErrorCodes.length} error codes`;
+                statusEl.textContent = `✅ Parsed ${liveErrorCodes.length} error codes from API`;
                 statusEl.className = 'paste-status success';
                 updateCompareButton();
             } catch (error) {
@@ -1169,7 +1185,7 @@ Example:
                     updateCompareButton();
                 } catch (error) {
                     console.error(error);
-                    alert('Could not parse the HTML file. Make sure it\'s your Error Diagnostic Tool.');
+                    alert('Could not parse the HTML file. Make sure it\'s your API Support Hub file.');
                 }
             };
             reader.readAsText(file);
@@ -1216,7 +1232,7 @@ Example:
                 <div class="info-box success" style="margin-top: 1rem;">
                     <span class="info-icon">✅</span>
                     <div class="info-content">
-                        <strong>Parsed:</strong> ${toolErrorCodes.length} error codes, ${toolGuidanceCodes.length} with guidance
+                        <strong>Parsed from Hub:</strong> ${toolErrorCodes.length} error codes, ${toolGuidanceCodes.length} with guidance
                     </div>
                 </div>
             `;
@@ -1325,7 +1341,7 @@ Example:
                 </div>
                 <div class="stat-card stat-current">
                     <div class="stat-value">${toolErrorCodes.length}</div>
-                    <div class="stat-label">In Your Tool</div>
+                    <div class="stat-label">In Your Hub</div>
                 </div>
                 <div class="stat-card stat-new">
                     <div class="stat-value">${newErrors.length}</div>
@@ -1342,7 +1358,7 @@ Example:
                     <div class="info-box success">
                         <span class="info-icon">🎉</span>
                         <div class="info-content">
-                            <strong>Your tool is up to date!</strong><br>
+                            <strong>Your hub is up to date!</strong><br>
                             All ${liveErrorCodes.length} error codes match the live API.
                         </div>
                     </div>
@@ -1351,7 +1367,7 @@ Example:
                     <div class="no-changes">
                         <div class="no-changes-icon">✅</div>
                         <h3>No Changes Needed!</h3>
-                        <p>Your Error Diagnostic Tool has all the latest error codes.</p>
+                        <p>Your API Support Hub has all the latest error codes.</p>
                     </div>
                 `;
                 return;
@@ -1477,7 +1493,7 @@ Example:
                             <span class="step-badge orange">Info</span>
                             <span>${removedErrors.length} Error${removedErrors.length !== 1 ? 's' : ''} No Longer in API</span>
                         </div>
-                        <p class="helper-text">These errors exist in your tool but weren't found in the live API. You may want to keep them for backwards compatibility or remove them:</p>
+                        <p class="helper-text">These errors exist in your hub but weren't found in the live API. You may want to keep them for backwards compatibility or remove them:</p>
                         <ul style="margin-left: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
                             ${removedErrors.map(e => `<li><strong>${e.code}</strong> - ${e.key}</li>`).join('')}
                         </ul>
